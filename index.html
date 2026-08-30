@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Courtside — Pro Tennis Scoring & Admin Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1220;
+    --panel:#121B2E;
+    --panel-2:#182238;
+    --line:#25314A;
+    --ball:#D4FF3D;
+    --ball-dim:#9FCB2E;
+    --text:#F2F5FA;
+    --muted:#8894AB;
+    --live:#FF4757;
+    --win:#3DDC97;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #16213A 0%, var(--ink) 55%),
+      var(--ink);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:780px;
+    margin:0 auto;
+    padding:28px 18px 120px;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0;}
+  .brand{
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:600; margin-bottom:34px;
+  }
+  .brand-logo{display:flex; align-items:center; gap:8px;}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--ball); box-shadow:0 0 10px var(--ball);}
+  .admin-status{font-size:11px; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .admin-status.logged-in{background:rgba(212,255,61,.15); color:var(--ball); border:1px solid var(--ball-dim);}
+  .admin-status.logged-out{background:var(--panel-2); color:var(--muted); border:1px solid var(--line);}
+
+  /* ---------- HOME & ARCHIVE ---------- */
+  .home h1{font-size:clamp(30px,6vw,46px); line-height:1.08; letter-spacing:-.01em; max-width:520px;}
+  .home .sub{color:var(--muted); font-size:16px; line-height:1.55; max-width:460px; margin:16px 0 36px;}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+  }
+  .home-grid{display:grid; grid-template-columns:1fr; gap:16px; max-width:520px;}
+  .home-card h3{font-size:15px; margin-bottom:6px;}
+  .home-card p{color:var(--muted); font-size:13.5px; margin:0 0 16px; line-height:1.5;}
+  label{display:block; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin:14px 0 6px; font-weight:600;}
+  label:first-child{margin-top:0;}
+  input[type=text], input[type=password], select{
+    width:100%; background:var(--ink); border:1px solid var(--line); color:var(--text);
+    padding:11px 13px; border-radius:9px; font-size:15px; font-family:'Inter',sans-serif;
+  }
+  input[type=file]{font-size:12px; color:var(--muted);}
+  input[type=text]:focus, input[type=password]:focus, select:focus{outline:none; border-color:var(--ball-dim);}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .checkbox-row{display:flex; align-items:center; gap:9px; margin-top:16px;}
+  .checkbox-row input{width:17px;height:17px; accent-color:var(--ball);}
+  .checkbox-row span{font-size:13.5px; color:var(--muted);}
+  button{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; cursor:pointer; border:none;
+    border-radius:9px; transition:transform .08s ease, opacity .15s ease;
+  }
+  button:active{transform:scale(.97);}
+  button:disabled{opacity:.35; cursor:not-allowed; transform:none !important;}
+  .btn-primary{
+    background:var(--ball); color:#0B1220; padding:13px 18px; font-size:14.5px; width:100%; margin-top:18px;
+  }
+  .btn-primary:hover:not(:disabled){opacity:.92;}
+  .btn-ghost{
+    background:transparent; border:1px solid var(--line); color:var(--text); padding:13px 18px; font-size:14px; width:100%;
+  }
+  .btn-ghost:hover:not(:disabled){border-color:var(--ball-dim);}
+  
+  .error-text{color:var(--live); font-size:13px; margin-top:8px;}
+  .back-link{color:var(--muted); font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin-bottom:18px; font-family:'Space Grotesk',sans-serif;}
+  .back-link:hover{color:var(--text);}
+
+  /* Archive Section & Filter */
+  .archive-section{margin-top:36px;}
+  .archive-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:10px; flex-wrap:wrap;}
+  .archive-title{font-size:14px; text-transform:uppercase; letter-spacing:.09em; color:var(--text); font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .filter-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .filter-btn{
+    background:var(--panel); border:1px solid var(--line); color:var(--muted); font-size:11px;
+    padding:6px 12px; border-radius:7px; letter-spacing:.04em; font-family:'Space Grotesk',sans-serif; font-weight:700;
+  }
+  .filter-btn.active{background:rgba(255,71,87,.15); color:var(--live); border-color:var(--live);}
+  
+  .archive-search-bar{margin-bottom:14px;}
+  .archive-search-bar input{font-size:13.5px; padding:9px 12px; background:var(--panel); border-color:var(--line);}
+
+  /* PRO ARCHIVE CARD UI */
+  .archive-list{display:flex; flex-direction:column; gap:14px;}
+  .pro-archive-card{
+    background:linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+    border:1px solid var(--line); border-radius:16px; padding:16px; cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    position:relative; overflow:hidden;
+  }
+  .pro-archive-card:hover{
+    border-color:var(--ball-dim); transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  }
+  .archive-top-bar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.06);}
+  .archive-meta-left{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700; font-family:'Space Grotesk',sans-serif;}
+  .archive-match-body{display:flex; flex-direction:column; gap:10px;}
+  .archive-player-row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .archive-player-info{display:flex; align-items:center; gap:10px; min-width:0;}
+  .archive-avatar{
+    width:36px; height:36px; border-radius:50%; background:var(--ink);
+    border:1px solid var(--line); flex:none; overflow:hidden; display:flex;
+    align-items:center; justify-content:center;
+  }
+  .archive-avatar img, .archive-avatar svg{
+    width:100%; height:100%; object-fit:cover; object-position:center; display:block;
+  }
+  .archive-player-name{
+    font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px;
+  }
+  .archive-player-name.winner{color:var(--ball);}
+  .archive-scores{display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:15px;}
+  .archive-set-box{
+    min-width:24px; text-align:center; color:var(--muted); font-weight:600;
+  }
+  .archive-set-box.won{color:var(--text); font-weight:800;}
+  .archive-set-box.current{color:var(--ball); font-weight:800;}
+  .archive-pts-box{
+    min-width:32px; text-align:center; color:var(--ball); font-weight:800; background:var(--ink);
+    border:1px solid var(--line); border-radius:6px; padding:2px 4px; font-size:13px;
+  }
+  .archive-actions{display:flex; align-items:center; gap:8px;}
+  .archive-badge{
+    font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; padding:4px 8px; border-radius:6px; font-family:'Space Grotesk',sans-serif;
+  }
+  .archive-badge.done{background:rgba(61,220,151,.15); color:var(--win); border:1px solid var(--win);}
+  .archive-badge.retired{background:rgba(255,71,87,.15); color:var(--live); border:1px solid var(--live);}
+  .archive-badge.live{background:rgba(255,71,87,.15); color:var(--live); border:1px solid var(--live); animation:pulse 1.4s infinite;}
+  .btn-del{background:transparent; border:none; color:var(--muted); font-size:16px; padding:4px 8px; border-radius:6px;}
+  .btn-del:hover{color:var(--live); background:rgba(255,71,87,.1);}
+
+  /* ---------- SCOREBOARD ---------- */
+  .board-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px;}
+  .tourn{font-size:12.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:600;}
+  .live-badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:.08em;
+    color:var(--live); font-family:'Space Grotesk',sans-serif;
+  }
+  .live-badge .p{width:7px;height:7px;border-radius:50%;background:var(--live); animation:pulse 1.4s infinite;}
+  .viewer-mode-tag{
+    display:inline-block; font-size:11px; background:var(--panel-2); color:var(--ball); border:1px solid var(--line);
+    padding:2px 8px; border-radius:6px; margin-left:8px; font-weight:600;
+  }
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
+  .win-badge{color:var(--win); font-size:12px; font-weight:700; letter-spacing:.06em; font-family:'Space Grotesk',sans-serif;}
+  .code-chip{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--muted); background:var(--panel);
+    border:1px solid var(--line); padding:5px 9px; border-radius:7px; letter-spacing:.06em; cursor:pointer;
+  }
+  .code-chip:hover{border-color:var(--ball-dim); color:var(--text);}
+
+  .scoreboard{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line); border-radius:18px; padding:6px;
+    position:relative; overflow:hidden;
+  }
+  .scoreboard::before{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,.012) 0px, rgba(255,255,255,.012) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+  }
+  .player-row{
+    display:grid; grid-template-columns:1fr auto; align-items:center;
+    padding:14px 18px; border-radius:12px; position:relative; z-index:1;
+  }
+  .player-row.serving{background:rgba(212,255,61,.045);}
+  .player-avatar{
+    width:42px; height:42px; border-radius:50%; background:var(--ink);
+    border:1px solid var(--line); flex:none; overflow:hidden; display:flex;
+    align-items:center; justify-content:center; font-size:14px; font-weight:700; color:var(--muted);
+  }
+  .player-avatar img, .player-avatar svg{width:100%; height:100%; object-fit:cover; display:block;}
+  .player-name{
+    display:flex; align-items:center; gap:12px; font-size:clamp(15px,3.6vw,19px); font-weight:600; font-family:'Space Grotesk',sans-serif;
+    min-width:0;
+  }
+  .player-name .txt{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .serve-symbol{font-size:14px; margin-left:4px; opacity:0; transition:opacity .15s ease;}
+  .serving .serve-symbol{opacity:1;}
+  .serve-state-badge{
+    font-size:10px; font-weight:800; font-family:'Space Grotesk',sans-serif; color:var(--live);
+    background:rgba(255,71,87,.15); border:1px solid var(--live); padding:1px 5px; border-radius:4px; margin-left:6px;
+  }
+  .score-line{display:flex; align-items:center; gap:10px; justify-content:flex-end;}
+  .set-col{
+    font-family:'JetBrains Mono',monospace; font-size:16px; color:var(--muted); min-width:20px; text-align:center;
+  }
+  .set-col.done{color:var(--text);}
+  .tb-note{font-size:10px; vertical-align:super; color:var(--muted);}
+  .cur-pts{
+    font-family:'JetBrains Mono',monospace; font-weight:800; font-size:clamp(26px,7vw,34px);
+    min-width:56px; text-align:center; color:var(--ball); text-shadow:0 0 18px rgba(212,255,61,.35);
+    background:var(--ink); border-radius:9px; padding:4px 6px; border:1px solid var(--line);
+  }
+  .divider-row{height:1px; background:var(--line); margin:2px 14px;}
+  .deuce-note{
+    text-align:center; font-size:11.5px; color:var(--muted); padding:8px 0 12px; letter-spacing:.05em;
+    font-family:'Space Grotesk',sans-serif; text-transform:uppercase; position:relative; z-index:1;
+  }
+  .final-banner{
+    text-align:center; padding:16px; font-family:'Space Grotesk',sans-serif; position:relative; z-index:1;
+    color:var(--win); font-weight:700; font-size:15px; border-top:1px solid var(--line); margin-top:4px;
+  }
+
+  /* ---------- PRO STATS & PERCENTAGES ---------- */
+  .section-label{font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:600; margin:26px 2px 10px; font-family:'Space Grotesk',sans-serif;}
+  .stats-tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .stat-tab{
+    background:var(--ink); border:1px solid var(--line); color:var(--muted); padding:6px 12px;
+    border-radius:7px; font-size:12px; font-family:'Space Grotesk',sans-serif; font-weight:600; cursor:pointer;
+  }
+  .stat-tab.active{background:var(--panel-2); color:var(--ball); border-color:var(--ball-dim);}
+  .stats-table{width:100%; border-collapse:collapse;}
+  .stats-table td{padding:8px 4px; font-size:13px; border-bottom:1px solid var(--line);}
+  .stats-table tr:last-child td{border-bottom:none;}
+  .stats-table .num{font-family:'JetBrains Mono',monospace; font-weight:700; width:52px; text-align:center;}
+  .stats-table .num.hi{color:var(--ball);}
+  .stats-table .label{color:var(--muted); text-align:center; font-size:11px; text-transform:uppercase; letter-spacing:.04em;}
+
+  /* GRAPHICAL EVENT BADGES */
+  .badge-event{
+    display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:800; padding:2px 6px;
+    border-radius:4px; text-transform:uppercase; font-family:'Space Grotesk',sans-serif; margin-right:6px;
+  }
+  .badge-ace{background:rgba(212,255,61,.15); color:var(--ball); border:1px solid var(--ball-dim);}
+  .badge-winner{background:rgba(61,220,151,.15); color:var(--win); border:1px solid var(--win);}
+  .badge-ue{background:rgba(255,71,87,.15); color:var(--live); border:1px solid var(--live);}
+  .badge-df{background:rgba(255,71,87,.25); color:var(--live); border:1px solid var(--live);}
+  .badge-fault{background:rgba(255,165,0,.2); color:#FFA500; border:1px solid #FFA500;}
+  .badge-bp{background:rgba(255,204,0,.2); color:#FFCC00; border:1px solid #FFCC00;}
+
+  .feed{max-height:210px; overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px 4px;}
+  .feed-item{padding:9px 14px; font-size:13px; color:var(--muted); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .feed-item:last-child{border-bottom:none;}
+  .feed-item .t{font-family:'JetBrains Mono',monospace; font-size:11px; color:#5A6580; flex:none;}
+  .feed-item.strong{color:var(--text);}
+  .feed-empty{padding:20px; text-align:center; color:#5A6580; font-size:13px;}
+
+  /* ---------- CONTROLS ---------- */
+  .controls{margin-top:26px;}
+  .pt-btns{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .pt-btn{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text); padding:16px 10px; font-size:14px; text-align:center;
+  }
+  .pt-btn:hover:not(:disabled){border-color:var(--ball-dim);}
+  .pt-btn .nm{display:block; font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px; font-family:'Inter',sans-serif; font-weight:500;}
+  .pt-btn .lbl{font-size:14.5px;}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;}
+  @media (max-width:480px){ .stat-grid{grid-template-columns:repeat(3,1fr);} }
+  .stat-btn{
+    background:var(--ink); border:1px solid var(--line); color:var(--muted); padding:9px 4px; font-size:11px; text-align:center; font-family:'Inter',sans-serif; font-weight:600;
+  }
+  .stat-btn:hover:not(:disabled){color:var(--text); border-color:var(--ball-dim);}
+  .stat-btn.fault-btn{color:#FFA500; border-color:rgba(255,165,0,.4);}
+  .stat-btn.fault-btn:hover:not(:disabled){border-color:#FFA500;}
+
+  .stat-cols{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+  .stat-cols .who{font-size:11px; color:var(--muted); text-align:center; margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; font-family:'Space Grotesk',sans-serif; display:flex; align-items:center; justify-content:center; gap:4px;}
+
+  .util-row{display:flex; gap:10px; margin-top:14px;}
+  .util-row button{flex:1; background:transparent; border:1px solid var(--line); color:var(--muted); padding:11px; font-size:13px;}
+  .util-row button:hover:not(:disabled){color:var(--text); border-color:var(--live);}
+
+  /* ---------- SHARE & ARCHIVE TOOLS ---------- */
+  .share-box{
+    margin-top:26px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px;
+  }
+  .share-box .lbl{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; font-weight:600; margin-bottom:12px; font-family:'Space Grotesk',sans-serif;}
+  .social-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;}
+  @media (max-width:480px){ .social-grid{grid-template-columns:repeat(2,1fr);} }
+  .social-btn{
+    display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 6px; border-radius:8px;
+    font-size:12px; font-family:'Space Grotesk',sans-serif; font-weight:700; color:#fff; border:none; text-decoration:none;
+  }
+  .social-btn.insta{background:linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);}
+  .social-btn.wa{background:#25D366; color:#000;}
+  .social-btn.x{background:#000; border:1px solid var(--line);}
+  .social-btn.fb{background:#1877F2;}
+  .share-hint{font-size:12px; color:var(--muted); text-align:center; line-height:1.5; margin-top:8px;}
+
+  /* PREVIEW STYLES */
+  .preview-container {
+    display: flex; gap: 12px; margin-top: 8px; align-items: center;
+  }
+  .preview-thumb {
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--ball-dim);
+    object-fit: cover; display: none; background: var(--ink);
+  }
+  .preview-thumb.visible { display: block; }
+
+  /* ADMIN USER CARDS */
+  .user-card{
+    background:var(--ink); border:1px solid var(--line); border-radius:9px; padding:10px 14px;
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;
+  }
+  .user-card-info{font-size:13px; font-family:'Space Grotesk',sans-serif;}
+  .user-status-tag{font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:8px;}
+  .user-status-tag.active{background:rgba(61,220,151,.15); color:var(--win);}
+  .user-status-tag.inactive{background:rgba(255,71,87,.15); color:var(--live);}
+  .btn-toggle-user{font-size:11px; padding:4px 10px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:6px;}
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--ball); color:#0B1220;
+    padding:10px 18px; border-radius:9px; font-size:13px; font-weight:700; font-family:'Space Grotesk',sans-serif;
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease; z-index:50;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var MASTER_ADD_CODE = "1919";
+  var DEFAULT_AVATAR_SVG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="%238894AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+
+  var STATE = { 
+    view:'home', 
+    code:null, 
+    isAdminLoggedIn: false,
+    activeAdminUser: null,
+    match:null, 
+    poll:null, 
+    joinErr:'', 
+    activeSetTab:'all',
+    archiveFilter:'all',
+    searchQuery:''
+  };
+  
+  var CHARSET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+  function genCode(len){
+    var s=''; for(var i=0;i<len;i++) s+=CHARSET[Math.floor(Math.random()*CHARSET.length)];
+    return s;
+  }
+  function escapeHtml(str){
+    return String(str==null?'':str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function showToast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(showToast._h);
+    showToast._h=setTimeout(function(){t.classList.remove('show');},1800);
+  }
+
+  function getAdminAccounts(){
+    try {
+      var raw = localStorage.getItem('courtside_admin_accounts');
+      if(raw) return JSON.parse(raw);
+    } catch(e){}
+    return [
+      { user: "MEDOVIC2001", pass: "DQLIDQLI2001k", active: true, role: "Super Admin" },
+      { user: "ADMIN123", pass: "ADMIN123", active: true, role: "Master Admin" }
+    ];
+  }
+
+  function saveAdminAccounts(accs){
+    localStorage.setItem('courtside_admin_accounts', JSON.stringify(accs));
+  }
+
+  function verifyAdminAuth(userInput, passInput){
+    var accounts = getAdminAccounts();
+    for(var i=0; i<accounts.length; i++){
+      var acc = accounts[i];
+      if(acc.user.toLowerCase() === userInput.toLowerCase() && acc.pass === passInput){
+        if(!acc.active){
+          return { valid: false, inactive: true, msg: 'User profile issue: Incorrect credentials or inactive status.' };
+        }
+        return { valid: true, user: acc.user };
+      }
+    }
+    return { valid: false, msg: 'User profile issue: Incorrect credentials or inactive status.' };
+  }
+
+  function newMatch(code,tournament,p1,p2,p1pic,p2pic,format,noAd){
+    var initialServer = null; 
+    return {
+      code:code,
+      tournament:tournament, players:[p1,p2], 
+      photos:[p1pic || DEFAULT_AVATAR_SVG, p2pic || DEFAULT_AVATAR_SVG],
+      format:format, noAd:!!noAd,
+      status:'in_progress', winner:null,
+      server: initialServer,
+      serveState: '1st',
+      sets:[], setTiebreaks:[],
+      cur:{p1g:0,p2g:0,tiebreak:false,p1tb:0,p2tb:0,p1pt:0,p2pt:0},
+      stats:[
+        {aces:0,df:0,winners:0,ue:0, '1stIn':0, '1stTotal':0, '1stPtsWon':0, '1stPtsTotal':0, '2ndPtsWon':0, '2ndPtsTotal':0, bpSaved:0, bpFaced:0, bpConv:0, bpOpp:0},
+        {aces:0,df:0,winners:0,ue:0, '1stIn':0, '1stTotal':0, '1stPtsWon':0, '1stPtsTotal':0, '2ndPtsWon':0, '2ndPtsTotal':0, bpSaved:0, bpFaced:0, bpConv:0, bpOpp:0}
+      ],
+      setStats:[],
+      log:[], history:[],
+      createdAt: Date.now(), updatedAt: Date.now()
+    };
+  }
+
+  function snapshot(m){
+    return JSON.stringify({
+      cur:m.cur, sets:m.sets, setTiebreaks:m.setTiebreaks, stats:m.stats, setStats:m.setStats, log:m.log,
+      server:m.server, serveState:m.serveState, status:m.status, winner:m.winner
+    });
+  }
+  function pushHistory(m){
+    m.history.push(snapshot(m));
+    if(m.history.length>60) m.history.shift();
+  }
+  function undo(m){
+    if(!m.history.length) return false;
+    var snap = JSON.parse(m.history.pop());
+    m.cur=snap.cur; m.sets=snap.sets; m.setTiebreaks=snap.setTiebreaks; m.stats=snap.stats;
+    m.setStats=snap.setStats||[]; m.log=snap.log; m.server=snap.server; 
+    m.serveState=snap.serveState||'1st'; m.status=snap.status; m.winner=snap.winner;
+    return true;
+  }
+  function gameLabel(n){ var L=['0','15','30','40']; return n<L.length? L[n] : '40'; }
+  function pointDisplay(m){
+    var p1=m.cur.p1pt, p2=m.cur.p2pt;
+    if(p1>=3 && p2>=3){
+      if(p1===p2) return ['40','40','Deuce'];
+      if(p1>p2) return ['Ad','40',null];
+      return ['40','Ad',null];
+    }
+    return [gameLabel(p1), gameLabel(p2), null];
+  }
+  function neededSets(m){ return m.format==='bo5' ? 3 : 2; }
+  function setCounts(m){
+    var a=0,b=0;
+    m.sets.forEach(function(s){ if(s[0]>s[1]) a++; else b++; });
+    return [a,b];
+  }
+  function log(m,text,strong,badgeType){
+    m.log.unshift({
+      time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+      text:text, strong:!!strong, badge:badgeType||null
+    });
+    if(m.log.length>400) m.log.pop();
+  }
+  function getCurSetIdx(m){ return m.sets.length; }
+  function ensureSetStats(m){
+    var sIdx = getCurSetIdx(m);
+    if(!m.setStats[sIdx]){
+      m.setStats[sIdx] = [
+        {aces:0,df:0,winners:0,ue:0, '1stIn':0, '1stTotal':0, '1stPtsWon':0, '1stPtsTotal':0, '2ndPtsWon':0, '2ndPtsTotal':0, bpSaved:0, bpFaced:0, bpConv:0, bpOpp:0},
+        {aces:0,df:0,winners:0,ue:0, '1stIn':0, '1stTotal':0, '1stPtsWon':0, '1stPtsTotal':0, '2ndPtsWon':0, '2ndPtsTotal':0, bpSaved:0, bpFaced:0, bpConv:0, bpOpp:0}
+      ];
+    }
+  }
+  function finalizeSet(m, winnerIdx){
+    var games, tb=null;
+    if(m.cur.tiebreak){
+      games = winnerIdx===0 ? [7,6] : [6,7];
+      tb = [m.cur.p1tb, m.cur.p2tb];
+    } else {
+      games = [m.cur.p1g, m.cur.p2g];
+    }
+    m.sets.push(games);
+    m.setTiebreaks.push(tb);
+    m.cur = {p1g:0,p2g:0,tiebreak:false,p1tb:0,p2tb:0,p1pt:0,p2pt:0};
+    var setNum = m.sets.length;
+    log(m, 'Set '+setNum+' — '+m.players[0]+' '+games[0]+', '+m.players[1]+' '+games[1]+(tb? ' (tiebreak '+tb[0]+'-'+tb[1]+')':''), true);
+    var counts = setCounts(m);
+    var need = neededSets(m);
+    if(counts[0]>=need || counts[1]>=need){
+      m.status='completed';
+      m.winner = counts[0]>=need ? 0 : 1;
+      log(m, '🏆 '+m.players[m.winner]+' wins the match', true);
+    } else {
+      m.server = m.server===1 ? 2 : 1;
+      m.serveState = '1st';
+    }
+  }
+
+  function handleServeFault(m, playerIdx){
+    if(m.status!=='in_progress') return;
+    var svrIdx = m.server - 1;
+    if(playerIdx !== svrIdx) return;
+    if(!m.serveState) m.serveState = '1st';
+    if(m.serveState === '1st'){
+      pushHistory(m);
+      ensureSetStats(m);
+      var sIdx = getCurSetIdx(m);
+      m.stats[svrIdx]['1stTotal']++; m.setStats[sIdx][svrIdx]['1stTotal']++;
+      m.serveState = '2nd';
+      log(m, 'Fault (2nd Serve) — '+m.players[svrIdx], false, 'fault');
+      m.updatedAt = Date.now();
+    } else {
+      addStat(m, svrIdx, 'df');
+    }
+  }
+
+  function addPoint(m, winnerIdx, optionalType){
+    if(m.status!=='in_progress') return;
+    pushHistory(m);
+    ensureSetStats(m);
+    var sIdx = getCurSetIdx(m);
+    var svrIdx = m.server - 1;
+    var retIdx = 1 - svrIdx;
+    if(!m.serveState) m.serveState = '1st';
+
+    if(m.serveState === '1st'){
+      m.stats[svrIdx]['1stTotal']++; m.setStats[sIdx][svrIdx]['1stTotal']++;
+      if(optionalType !== 'df'){
+        m.stats[svrIdx]['1stIn']++; m.setStats[sIdx][svrIdx]['1stIn']++;
+        m.stats[svrIdx]['1stPtsTotal']++; m.setStats[sIdx][svrIdx]['1stPtsTotal']++;
+        if(winnerIdx === svrIdx){
+          m.stats[svrIdx]['1stPtsWon']++; m.setStats[sIdx][svrIdx]['1stPtsWon']++;
+        }
+      }
+    } else {
+      m.stats[svrIdx]['2ndPtsTotal']++; m.setStats[sIdx][svrIdx]['2ndPtsTotal']++;
+      if(winnerIdx === svrIdx){
+        m.stats[svrIdx]['2ndPtsWon']++; m.setStats[sIdx][svrIdx]['2ndPtsWon']++;
+      }
+    }
+
+    m.serveState = '1st';
+
+    if(m.cur.tiebreak){
+      if(winnerIdx===0) m.cur.p1tb++; else m.cur.p2tb++;
+      var a=m.cur.p1tb, b=m.cur.p2tb;
+      log(m, m.players[winnerIdx]+' wins point ('+a+'-'+b+' TB)');
+      if((a+b)%2 === 1){
+        m.server = m.server===1 ? 2 : 1;
+      }
+      if((a>=7||b>=7) && Math.abs(a-b)>=2){
+        finalizeSet(m, a>b?0:1);
+      }
+    } else {
+      var isBP = (svrIdx===0 && m.cur.p2pt>=3 && m.cur.p2pt>m.cur.p1pt) || (svrIdx===1 && m.cur.p1pt>=3 && m.cur.p1pt>m.cur.p2pt);
+      if(isBP){
+        m.stats[svrIdx].bpFaced++; m.setStats[sIdx][svrIdx].bpFaced++;
+        m.stats[retIdx].bpOpp++; m.setStats[sIdx][retIdx].bpOpp++;
+        if(winnerIdx === svrIdx){
+          m.stats[svrIdx].bpSaved++; m.setStats[sIdx][svrIdx].bpSaved++;
+        } else {
+          m.stats[retIdx].bpConv++; m.setStats[sIdx][retIdx].bpConv++;
+        }
+      }
+
+      if(winnerIdx===0) m.cur.p1pt++; else m.cur.p2pt++;
+      var p1=m.cur.p1pt, p2=m.cur.p2pt, gameWon=false, gw=null;
+      if(m.noAd && p1>=3 && p2>=3){
+        if(p1!==p2){ gameWon=true; gw = p1>p2?0:1; }
+      } else {
+        if((p1>=4||p2>=4) && Math.abs(p1-p2)>=2){ gameWon=true; gw = p1>p2?0:1; }
+      }
+      var pd = pointDisplay(m);
+      
+      // Check if current point is a break point for point-by-point feed badge
+      var nextIsBP = (svrIdx===0 && m.cur.p2pt>=3 && m.cur.p2pt>=m.cur.p1pt) || (svrIdx===1 && m.cur.p1pt>=3 && m.cur.p1pt>=m.cur.p2pt);
+      var badgeToLog = nextIsBP ? 'bp' : (optionalType || null);
+
+      if(!optionalType) log(m, m.players[winnerIdx]+' wins point ('+pd[0]+'-'+pd[1]+')', false, badgeToLog);
+      
+      if(gameWon){
+        m.cur.p1pt=0; m.cur.p2pt=0;
+        if(gw===0) m.cur.p1g++; else m.cur.p2g++;
+        m.server = m.server===1?2:1;
+        log(m, 'Game '+m.players[gw]+' — '+m.cur.p1g+'-'+m.cur.p2g, true);
+        var g1=m.cur.p1g, g2=m.cur.p2g;
+        if((g1>=6||g2>=6) && Math.abs(g1-g2)>=2){
+          finalizeSet(m, g1>g2?0:1);
+        } else if(g1===6 && g2===6){
+          m.cur.tiebreak=true; m.cur.p1tb=0; m.cur.p2tb=0;
+          log(m, 'Tiebreak — first to 7, win by 2', true);
+        }
+      }
+    }
+    m.updatedAt = Date.now();
+  }
+
+  function addStat(m, playerIdx, type){
+    if(m.status!=='in_progress') return;
+    ensureSetStats(m);
+    var sIdx = getCurSetIdx(m);
+
+    if(type==='ace'){
+      m.stats[playerIdx].aces++; m.setStats[sIdx][playerIdx].aces++;
+      addPoint(m, playerIdx, 'ace'); log(m, 'Ace — '+m.players[playerIdx], true, 'ace');
+    } else if(type==='winner'){
+      m.stats[playerIdx].winners++; m.setStats[sIdx][playerIdx].winners++;
+      addPoint(m, playerIdx, 'winner'); log(m, 'Winner — '+m.players[playerIdx], true, 'winner');
+    } else if(type==='df'){
+      m.stats[playerIdx].df++; m.setStats[sIdx][playerIdx].df++;
+      addPoint(m, 1-playerIdx, 'df'); log(m, 'Double fault — '+m.players[playerIdx], true, 'df');
+    } else if(type==='ue'){
+      m.stats[playerIdx].ue++; m.setStats[sIdx][playerIdx].ue++;
+      addPoint(m, 1-playerIdx, 'ue'); log(m, 'Unforced error — '+m.players[playerIdx], true, 'ue');
+    }
+  }
+
+  function handlePlayerRetired(m, playerIdx){
+    if(m.status !== 'in_progress') return;
+    pushHistory(m);
+    m.status = 'completed';
+    m.winner = playerIdx === 0 ? 1 : 0;
+    log(m, '🛑 RETIRED — ' + m.players[playerIdx] + ' has retired from the match. ' + m.players[m.winner] + ' wins by retirement.', true);
+    m.updatedAt = Date.now();
+  }
+
+  function storageKey(code){ return 'courtside_match:'+code; }
+  
+  async function saveMatch(m){
+    try { localStorage.setItem(storageKey(m.code), JSON.stringify(m)); } catch(e){ showToast('Could not save match locally.'); }
+  }
+  
+  async function loadMatch(code){
+    var raw = localStorage.getItem(storageKey(code));
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }
+
+  function getAllSavedMatches(){
+    var matches = [];
+    for(var i=0; i<localStorage.length; i++){
+      var key = localStorage.key(i);
+      if(key && key.indexOf('courtside_match:') === 0){
+        try {
+          var data = JSON.parse(localStorage.getItem(key));
+          if(data && data.code) matches.push(data);
+        } catch(e){}
+      }
+    }
+    matches.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+    return matches;
+  }
+
+  function deleteMatchArchive(code){
+    if(!STATE.isAdminLoggedIn){
+      showToast('Only Logged-in Admin can delete matches!');
+      return;
+    }
+    localStorage.removeItem(storageKey(code));
+    showToast('Match deleted');
+    render();
+  }
+
+  function parseHash(){
+    var h = window.location.hash.replace(/^#/, '');
+    if(!h) return null;
+    var i = h.indexOf('=');
+    if(i === -1) return null;
+    var key = decodeURIComponent(h.slice(0,i));
+    var val = h.slice(i+1);
+    var params = {};
+    params[key] = key === 'd' ? val : decodeURIComponent(val);
+    return params;
+  }
+  function setHash(code){
+    var h = 'm='+code;
+    try{ window.history.replaceState(null, '', '#'+h); }
+    catch(e){ window.location.hash = h; }
+  }
+
+  function encodeMatchToBase64(m){
+    var json = JSON.stringify(m);
+    var utf8 = unescape(encodeURIComponent(json));
+    return btoa(utf8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function decodeMatchFromBase64(str){
+    var b64 = str.replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length % 4){ b64 += '='; }
+    var utf8 = atob(b64);
+    var json = decodeURIComponent(escape(utf8));
+    return JSON.parse(json);
+  }
+  function buildShareUrl(m){
+    return window.location.href.split('#')[0] + '#d=' + encodeMatchToBase64(m);
+  }
+
+  async function bootFromHash(){
+    var p = parseHash();
+
+    if(p && p.d){
+      try{
+        var decoded = decodeMatchFromBase64(p.d);
+        if(!decoded || !decoded.code) throw new Error('bad payload');
+        STATE.code = decoded.code.toUpperCase();
+        var existing = await loadMatch(STATE.code);
+        if(!existing || (decoded.updatedAt||0) >= (existing.updatedAt||0)){
+          await saveMatch(decoded);
+        }
+        STATE.match = await loadMatch(STATE.code);
+        STATE.view='match';
+        startPolling();
+        render();
+      }catch(e){
+        STATE.view='home'; STATE.joinErr='This match link is invalid or corrupted.'; startPolling(); render();
+      }
+      return;
+    }
+
+    if(!p || !p.m){
+      STATE.view='home'; 
+      startPolling(); 
+      render(); 
+      return; 
+    }
+    STATE.code = p.m.toUpperCase();
+    try{
+      var m = await loadMatch(STATE.code);
+      if(!m){ STATE.view='home'; STATE.joinErr='Match "'+STATE.code+'" not found.'; startPolling(); render(); return; }
+      STATE.match = m;
+      STATE.view='match';
+      startPolling();
+      render();
+    }catch(e){
+      STATE.view='home'; STATE.joinErr='Error loading match "'+STATE.code+'".'; startPolling(); render();
+    }
+  }
+  
+  function startPolling(){
+    stopPolling();
+    STATE.poll = setInterval(async function(){
+      if(STATE.view === 'match'){
+        try{
+          var m = await loadMatch(STATE.code);
+          if(m){ STATE.match = m; render(); }
+        }catch(e){}
+      } else if(STATE.view === 'home'){
+        render();
+      }
+    }, 1500);
+  }
+  function stopPolling(){ if(STATE.poll){ clearInterval(STATE.poll); STATE.poll=null; } }
+
+  window.addEventListener('hashchange', bootFromHash);
+
+  async function createMatch(data){
+    if(!STATE.isAdminLoggedIn){
+      showToast('Admin Access Required!');
+      return;
+    }
+    var code = genCode(6);
+    var m = newMatch(code, data.tournament, data.p1, data.p2, data.p1pic, data.p2pic, data.format, data.noAd);
+    log(m, 'Match created — '+data.p1+' vs '+data.p2, true);
+    STATE.match = m; STATE.code = code; STATE.view='match';
+    await saveMatch(m);
+    setHash(code);
+    startPolling();
+    render();
+  }
+  async function doPoint(idx){
+    if(!STATE.isAdminLoggedIn) return;
+    addPoint(STATE.match, idx); render(); await saveMatch(STATE.match);
+  }
+  async function doStat(idx, type){
+    if(!STATE.isAdminLoggedIn) return;
+    addStat(STATE.match, idx, type); render(); await saveMatch(STATE.match);
+  }
+  async function doFault(idx){
+    if(!STATE.isAdminLoggedIn) return;
+    handleServeFault(STATE.match, idx); render(); await saveMatch(STATE.match);
+  }
+  async function doRetired(idx){
+    if(!STATE.isAdminLoggedIn) return;
+    if(confirm('Are you sure you want to mark ' + STATE.match.players[idx] + ' as RETIRED? This will end the match while keeping the full score.')){
+      handlePlayerRetired(STATE.match, idx);
+      render();
+      await saveMatch(STATE.match);
+      showToast('Match ended: Retirement');
+    }
+  }
+  async function doUndo(){
+    if(!STATE.isAdminLoggedIn) return;
+    if(undo(STATE.match)){ render(); await saveMatch(STATE.match); showToast('Undone'); }
+    else showToast('Nothing to undo');
+  }
+  function copyText(text, msg){
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast(msg); }).catch(fallback);
+    } else { fallback(); showToast(msg); }
+  }
+
+  function getShareMessage(m){
+    var pd = pointDisplay(m);
+    var setStr = m.sets.map(function(s){ return s[0]+'-'+s[1]; }).join(', ');
+    var scoreStr = setStr ? ('Sets: '+setStr+' | Cur: '+m.cur.p1g+'-'+m.cur.p2g+' ('+pd[0]+'-'+pd[1]+')') : ('Cur: '+m.cur.p1g+'-'+m.cur.p2g+' ('+pd[0]+'-'+pd[1]+')');
+    return '🎾 Following live tennis on Courtside! '+m.players[0]+' vs '+m.players[1]+' ('+m.tournament+'). '+scoreStr+'. Live Link: ';
+  }
+
+  function render(){
+    var app = document.getElementById('app');
+    if(STATE.view==='home') app.innerHTML = renderHome();
+    else if(STATE.view==='create') app.innerHTML = renderCreate();
+    else if(STATE.view==='admin_login') app.innerHTML = renderAdminLogin();
+    else if(STATE.view==='admin_manage') app.innerHTML = renderAdminManage();
+    else if(STATE.view==='match') app.innerHTML = renderMatch();
+    bindEvents();
+  }
+
+  function renderBrandHeader(){
+    var adminBtn = STATE.isAdminLoggedIn 
+      ? '<span class="admin-status logged-in" id="btn-admin-panel">➕ ADD ADMIN ('+escapeHtml(STATE.activeAdminUser)+')</span>'
+      : '<span class="admin-status logged-out" id="btn-admin-login">🔒 ADMIN LOGIN</span>';
+    
+    return ''
+    +'<div class="brand">'
+    +'  <div class="brand-logo"><span class="dot"></span>COURTSIDE · PRO TENNIS</div>'
+    +   adminBtn
+    +'</div>';
+  }
+
+  function getAvatarImg(photoUrl){
+    var src = (photoUrl && photoUrl.trim() !== '') ? photoUrl : DEFAULT_AVATAR_SVG;
+    return '<img src="'+src+'" alt="Player Photo" onerror="this.src=\''+DEFAULT_AVATAR_SVG+'\'"/>';
+  }
+
+  function renderHome(){
+    var archives = getAllSavedMatches();
+    
+    if(STATE.archiveFilter === 'live'){
+      archives = archives.filter(function(m){ return m.status === 'in_progress'; });
+    }
+
+    if(STATE.searchQuery && STATE.searchQuery.trim() !== ''){
+      var q = STATE.searchQuery.toLowerCase().trim();
+      archives = archives.filter(function(m){
+        var tMatch = (m.tournament || '').toLowerCase().indexOf(q) !== -1;
+        var p1Match = (m.players[0] || '').toLowerCase().indexOf(q) !== -1;
+        var p2Match = (m.players[1] || '').toLowerCase().indexOf(q) !== -1;
+        var codeMatch = (m.code || '').toLowerCase().indexOf(q) !== -1;
+        return tMatch || p1Match || p2Match || codeMatch;
+      });
+    }
+
+    var archiveListHtml = '';
+    
+    if(archives.length === 0){
+      archiveListHtml = '<div style="color:var(--muted); font-size:13px; font-style:italic; padding:16px 0; text-align:center;">'
+        +'No matches found matching your search or criteria.'
+        +'</div>';
+    } else {
+      archiveListHtml = '<div class="archive-list">' + archives.map(function(m){
+        var isDone = m.status === 'completed';
+        var isRetired = isDone && m.log.some(function(l){ return l.text.indexOf('RETIRED') !== -1; });
+        
+        var badge = '';
+        if(isRetired){
+          badge = '<span class="archive-badge retired" title="Player Retired">RET</span>';
+        } else if(isDone){
+          badge = '<span class="archive-badge done">FINAL</span>';
+        } else {
+          badge = '<span class="archive-badge live">🔴 LIVE SCORE</span>';
+        }
+
+        var dateStr = new Date(m.updatedAt || m.createdAt).toLocaleDateString();
+        var delBtn = STATE.isAdminLoggedIn ? '<button class="btn-del" data-del-code="'+m.code+'" title="Delete Match">✕</button>' : '';
+
+        var p1Photo = m.photos ? m.photos[0] : '';
+        var p2Photo = m.photos ? m.photos[1] : '';
+
+        var completedSetsCount = m.sets.length;
+        var hasCurrentGames = (m.cur.p1g > 0 || m.cur.p2g > 0 || (m.status === 'in_progress' && !isDone));
+        var showActiveColumn = hasCurrentGames || (!isDone);
+        var totalColsCount = completedSetsCount + (showActiveColumn ? 1 : 0);
+        
+        var p1SetsScore = '';
+        var p2SetsScore = '';
+
+        for(var i=0; i<totalColsCount; i++){
+          if(i < completedSetsCount){
+            var s = m.sets[i];
+            var p1Won = s[0] > s[1];
+            var p2Won = s[1] > s[0];
+            p1SetsScore += '<div class="archive-set-box '+(p1Won?'won':'')+'">'+s[0]+'</div>';
+            p2SetsScore += '<div class="archive-set-box '+(p2Won?'won':'')+'">'+s[1]+'</div>';
+          } else {
+            p1SetsScore += '<div class="archive-set-box current">'+m.cur.p1g+'</div>';
+            p2SetsScore += '<div class="archive-set-box current">'+m.cur.p2g+'</div>';
+          }
+        }
+
+        var pd = pointDisplay(m);
+        var showPts = (!isDone || isRetired) && (m.cur.p1pt > 0 || m.cur.p2pt > 0 || m.cur.tiebreak);
+        var p1PtsDisplay = showPts ? '<div class="archive-pts-box">'+(m.cur.tiebreak ? m.cur.p1tb : pd[0])+'</div>' : '';
+        var p2PtsDisplay = showPts ? '<div class="archive-pts-box">'+(m.cur.tiebreak ? m.cur.p2tb : pd[1])+'</div>' : '';
+
+        var p1ServingIcon = (!isDone && m.server === 1) ? ' 🎾' : '';
+        var p2ServingIcon = (!isDone && m.server === 2) ? ' 🎾' : '';
+
+        return ''
+        +'<div class="pro-archive-card" data-load-code="'+m.code+'">'
+        +'  <div class="archive-top-bar">'
+        +'    <div class="archive-meta-left">🎾 '+escapeHtml(m.tournament || 'Match')+' · '+dateStr+'</div>'
+        +'    <div class="archive-actions">'+badge+delBtn+'</div>'
+        +'  </div>'
+        +'  <div class="archive-match-body">'
+        +'    <div class="archive-player-row">'
+        +'      <div class="archive-player-info">'
+        +'        <div class="archive-avatar">'+getAvatarImg(p1Photo)+'</div>'
+        +'        <div class="archive-player-name '+(isDone && m.winner===0?'winner':'')+'">'
+        +           escapeHtml(m.players[0]) + p1ServingIcon + (isDone && m.winner===0?' 🏆':'')
+        +'        </div>'
+        +'      </div>'
+        +'      <div class="archive-scores">'+p1SetsScore+p1PtsDisplay+'</div>'
+        +'    </div>'
+        +'    <div class="archive-player-row">'
+        +'      <div class="archive-player-info">'
+        +'        <div class="archive-avatar">'+getAvatarImg(p2Photo)+'</div>'
+        +'        <div class="archive-player-name '+(isDone && m.winner===1?'winner':'')+'">'
+        +           escapeHtml(m.players[1]) + p2ServingIcon + (isDone && m.winner===1?' 🏆':'')
+        +'        </div>'
+        +'      </div>'
+        +'      <div class="archive-scores">'+p2SetsScore+p2PtsDisplay+'</div>'
+        +'    </div>'
+        +'  </div>'
+        +'</div>';
+      }).join('') + '</div>';
+    }
+
+    var adminStartCardHtml = '';
+    if (STATE.isAdminLoggedIn) {
+      adminStartCardHtml = ''
+      +'<div class="card home-card" style="margin-bottom: 24px;">'
+      +'  <h3>Start new match</h3>'
+      +'  <p>Score games, set player photos, and manage live matches (Admin only).</p>'
+      +'  <button class="btn-primary" id="go-create">New match</button>'
+      +'</div>';
+    }
+
+    return ''
+    + renderBrandHeader()
+    +'<div class="home">'
+    +'  <h1>Score matches. Watch live streams.</h1>'
+    +'  <p class="sub">Run an umpire-style scoreboard or tune in to real-time point-by-point updates from live court action.</p>'
+    +'  <div class="home-grid">'
+    +     adminStartCardHtml
+    +'  </div>'
+    +'  <div class="archive-section" style="margin-top: '+(STATE.isAdminLoggedIn ? '36px' : '0')+';">'
+    +'    <div class="archive-header">'
+    +'      <div class="archive-title">📁 Pro Match Center & Archives</div>'
+    +'      <div class="filter-bar">'
+    +'        <button class="filter-btn '+(STATE.archiveFilter==='all'?'active':'')+'" id="filter-all">ALL MATCHES</button>'
+    +'        <button class="filter-btn '+(STATE.archiveFilter==='live'?'active':'')+'" id="filter-live">🔴 LIVE NOW ONLY</button>'
+    +'      </div>'
+    +'    </div>'
+    +'    <div class="archive-search-bar">'
+    +'      <input type="text" id="match-search-input" placeholder="🔍 Search matches by player name, tournament, or code..." value="'+escapeHtml(STATE.searchQuery)+'"/>'
+    +'    </div>'
+    +     archiveListHtml
+    +'  </div>'
+    +'</div>';
+  }
+
+  function renderAdminLogin(){
+    return ''
+    +'<div class="back-link" id="back-home">‹ Back</div>'
+    +'<div class="card" style="max-width:420px; margin:20px auto;">'
+    +'  <h3>🔒 Admin & Umpire Login</h3>'
+    +'  <p style="color:var(--muted); font-size:13px; margin:6px 0 16px;">Enter your admin credentials to gain access.</p>'
+    +'  <label>Username / Account ID</label>'
+    +'  <input type="text" id="admin-user-input" placeholder="e.g. Admin User" autocomplete="off"/>'
+    +'  <label>Password</label>'
+    +'  <input type="password" id="admin-pass-input" placeholder="Password"/>'
+    +'  <div id="login-err" class="error-text"></div>'
+    +'  <button class="btn-primary" id="submit-admin-login">Login to Admin Dashboard</button>'
+    +'</div>';
+  }
+
+  function renderAdminManage(){
+    var accounts = getAdminAccounts();
+    var isMedovic = STATE.activeAdminUser && STATE.activeAdminUser.toLowerCase() === 'medovic2001';
+
+    var accHtml = accounts.map(function(acc, idx){
+      var tag = acc.active ? '<span class="user-status-tag active">ACTIVE</span>' : '<span class="user-status-tag inactive">INACTIVE</span>';
+      var toggleBtn = idx !== 0 
+        ? '<button class="btn-toggle-user" data-acc-idx="'+idx+'">'+(acc.active?'Deactivate':'Reactivate')+'</button>'
+        : '<span style="font-size:11px; color:var(--muted);">Primary Owner</span>';
+        
+      var passInfo = isMedovic ? ' <span style="color:var(--ball); font-family:\'JetBrains Mono\', monospace; font-size:11px; margin-left:8px;">[Pass: '+escapeHtml(acc.pass)+']</span>' : '';
+      
+      return ''
+      +'<div class="user-card">'
+      +'  <div class="user-card-info">👤 <strong>'+escapeHtml(acc.user)+'</strong> ('+acc.role+')'+tag+passInfo+'</div>'
+      +   toggleBtn
+      +'</div>';
+    }).join('');
+
+    return ''
+    +'<div class="back-link" id="back-home">‹ Back</div>'
+    +'<div class="card" style="max-width:520px; margin:20px auto;">'
+    +'  <h3>🛡️ Admin Management & Dashboard</h3>'
+    +'  <p style="color:var(--muted); font-size:13px; margin:6px 0 16px;">Logged in as: <strong>'+escapeHtml(STATE.activeAdminUser)+'</strong></p>'
+    +'  '
+    +'  <div style="margin-top:16px;">'
+    +'    <label>Registered Admin Accounts:</label>'
+    +     accHtml
+    +'  </div>'
+    +'  '
+    +'  <hr style="border:none; border-top:1px solid var(--line); margin:20px 0;"/>'
+    +'  <h3 style="font-size:14px;">➕ Create New Admin Account</h3>'
+    +'  <p style="color:var(--muted); font-size:12px; margin:4px 0 12px;">Security code is <strong>1919</strong> to add a new admin account.</p>'
+    +'  <label>Master Security Code (Required: 1919)</label>'
+    +'  <input type="password" id="master-code-input" placeholder="Enter security code 1919"/>'
+    +'  <label>New Admin Username</label>'
+    +'  <input type="text" id="new-admin-user" placeholder="e.g. John Doe"/>'
+    +'  <label>New Admin Password</label>'
+    +'  <input type="password" id="new-admin-pass" placeholder="Enter password"/>'
+    +'  <div id="admin-err" class="error-text"></div>'
+    +'  <button class="btn-primary" id="btn-add-admin">Add Admin Account</button>'
+    +'  '
+    +'  <hr style="border:none; border-top:1px solid var(--line); margin:20px 0;"/>'
+    +'  <button class="btn-ghost" id="btn-admin-logout" style="color:var(--live); border-color:var(--live);">Logout Admin Account</button>'
+    +'</div>';
+  }
+
+  var p1PicData = '', p2PicData = '';
+
+  function renderCreate(){
+    return ''
+    +'<div class="back-link" id="back-home">‹ Back</div>'
+    +'<div class="card">'
+    +'  <h3 style="margin-bottom:4px;">New match</h3>'
+    +'  <p style="color:var(--muted); font-size:13px; margin:0 0 4px;">Set match rules, upload player photos, and start scoring.</p>'
+    +'  <label>Tournament / match name</label>'
+    +'  <input type="text" id="f-tournament" placeholder="e.g. Friday Night Clay Cup"/>'
+    +'  <div class="row2">'
+    +'    <div>'
+    +'      <label>Player 1</label><input type="text" id="f-p1" placeholder="Name" value="Player 1"/>'
+    +'      <label>Photo P1 (Optional)</label><input type="file" id="f-p1pic" accept="image/*"/>'
+    +'      <div class="preview-container"><img id="img-preview-1" class="preview-thumb '+(p1PicData?'visible':'')+'" src="'+(p1PicData||'')+'" alt="P1 Preview"/></div>'
+    +'    </div>'
+    +'    <div>'
+    +'      <label>Player 2</label><input type="text" id="f-p2" placeholder="Name" value="Player 2"/>'
+    +'      <label>Photo P2 (Optional)</label><input type="file" id="f-p2pic" accept="image/*"/>'
+    +'      <div class="preview-container"><img id="img-preview-2" class="preview-thumb '+(p2PicData?'visible':'')+'" src="'+(p2PicData||'')+'" alt="P2 Preview"/></div>'
+    +'    </div>'
+    +'  </div>'
+    +'  <label>Format</label>'
+    +'  <select id="f-format">'
+    +'    <option value="bo3">Best of 3 sets</option>'
+    +'    <option value="bo5">Best of 5 sets</option>'
+    +'  </select>'
+    +'  <div class="checkbox-row"><input type="checkbox" id="f-noad"/><span>No-Ad scoring (sudden point at deuce)</span></div>'
+    +'  <div id="create-err" class="error-text"></div>'
+    +'  <button class="btn-primary" id="submit-create">Start match</button>'
+    +'</div>';
+  }
+
+  function playerRow(m, idx){
+    var name = m.players[idx];
+    var pic = m.photos ? m.photos[idx] : '';
+    var avatarInner = getAvatarImg(pic);
+    var serving = m.status==='in_progress' && m.server===(idx+1);
+    var pd = pointDisplay(m);
+    var ptText = m.cur.tiebreak ? (idx===0?m.cur.p1tb:m.cur.p2tb) : pd[idx];
+    var serveStateTag = (serving && m.serveState==='2nd') ? '<span class="serve-state-badge">2ND SERV</span>' : '';
+    
+    var completedSetsCount = m.sets.length;
+    var hasCurrentGames = (m.cur.p1g > 0 || m.cur.p2g > 0 || m.status === 'in_progress');
+    var totalColsCount = completedSetsCount + (hasCurrentGames ? 1 : 0);
+    var setsHtml = '';
+
+    for(var si=0; si<totalColsCount; si++){
+      if(si < completedSetsCount){
+        var s = m.sets[si];
+        var val = s[idx];
+        var tb = m.setTiebreaks[si];
+        var tbNote = '';
+        if(tb && val===Math.min(s[0],s[1])) tbNote = '<span class="tb-note">'+tb[idx]+'</span>';
+        setsHtml += '<span class="set-col done">'+val+tbNote+'</span>';
+      } else {
+        var curSetVal = idx === 0 ? m.cur.p1g : m.cur.p2g;
+        setsHtml += '<span class="set-col" style="color:var(--text);font-weight:700;">'+curSetVal+'</span>';
+      }
+    }
+
+    var ptsHtml = '<span class="cur-pts">'+escapeHtml(String(ptText))+'</span>';
+    return ''
+    +'<div class="player-row'+(serving?' serving':'')+'">'
+    +'  <div class="player-name">'
+    +'    <div class="player-avatar">'+avatarInner+'</div>'
+    +'    <span class="txt">'+escapeHtml(name)+'</span>'
+    +'    <span class="serve-symbol" title="Serving">🎾</span>'
+    +     serveStateTag
+    +'  </div>'
+    +'  <div class="score-line">'+setsHtml+ptsHtml+'</div>'
+    +'</div>';
+  }
+
+  function renderScoreboard(m){
+    var deuce = m.status==='in_progress' && !m.cur.tiebreak && m.cur.p1pt>=3 && m.cur.p2pt>=3;
+    var deuceHtml = deuce ? '<div class="deuce-note">'+(m.cur.p1pt===m.cur.p2pt?'Deuce':'Advantage')+'</div>' : (m.cur.tiebreak ? '<div class="deuce-note">Tiebreak</div>' : '');
+    
+    var finalHtml = '';
+    if(m.status==='completed'){
+      var isRetired = m.log.some(function(l){ return l.text.indexOf('RETIRED') !== -1; });
+      if(isRetired){
+        var retiredPlayer = m.winner === 0 ? m.players[1] : m.players[0];
+        finalHtml = '<div class="final-banner" style="color:var(--live);">🛑 RETIRED — ' + escapeHtml(retiredPlayer) + ' Retired (' + escapeHtml(m.players[m.winner]) + ' Wins)</div>';
+      } else {
+        finalHtml = '<div class="final-banner">🏆 '+escapeHtml(m.players[m.winner])+' wins match</div>';
+      }
+    }
+    
+    return ''
+    +'<div class="scoreboard">'
+    +  playerRow(m,0)
+    +  '<div class="divider-row"></div>'
+    +  playerRow(m,1)
+    +  deuceHtml
+    +  finalHtml
+    +'</div>';
+  }
+
+  function renderStats(m){
+    var data = m.stats;
+    if(STATE.activeSetTab !== 'all'){
+      var sIdx = parseInt(STATE.activeSetTab, 10);
+      if(m.setStats && m.setStats[sIdx]){
+        data = m.setStats[sIdx];
+      } else {
+        data = [
+          {aces:0,df:0,winners:0,ue:0, '1stIn':0, '1stTotal':0, '1stPtsWon':0, '1stPtsTotal':0, '2ndPtsWon':0, '2ndPtsTotal':0, bpSaved:0, bpFaced:0, bpConv:0, bpOpp:0},
+          {aces:0,df:0,winners:0,ue:0, '1stIn':0, '1stTotal':0, '1stPtsWon':0, '1stPtsTotal':0, '2ndPtsWon':0, '2ndPtsTotal':0, bpSaved:0, bpFaced:0, bpConv:0, bpOpp:0}
+        ];
+      }
+    }
+
+    function calcPct(num, den){
+      if(!den || den===0) return '0%';
+      return Math.round((num/den)*100)+'%';
+    }
+
+    function rowFor(valA, valB, label){
+      var isNumA = typeof valA==='number', isNumB = typeof valB==='number';
+      var hiA = isNumA && isNumB && valA > valB;
+      var hiB = isNumA && isNumB && valB > valA;
+      return '<tr><td class="num'+(hiA?' hi':'')+'">'+valA+'</td><td class="label">'+label+'</td><td class="num'+(hiB?' hi':'')+'">'+valB+'</td></tr>';
+    }
+
+    var tabsHtml = '<div class="stat-tab'+(STATE.activeSetTab==='all'?' active':'')+'" data-tab="all">All Match</div>';
+    var setNum = Math.max(m.sets.length + (m.status==='in_progress'?1:0), 1);
+    for(var i=0; i<setNum; i++){
+      tabsHtml += '<div class="stat-tab'+(STATE.activeSetTab===String(i)?' active':'')+'" data-tab="'+i+'">Set '+(i+1)+'</div>';
+    }
+
+    return ''
+    +'<div class="section-label">All tennis percentages & pro stats</div>'
+    +'<div class="stats-tabs">'+tabsHtml+'</div>'
+    +'<table class="stats-table"><tbody>'
+    +rowFor(data[0].aces, data[1].aces, 'Aces')
+    +rowFor(data[0].df, data[1].df, 'Double Faults')
+    +rowFor(data[0].winners, data[1].winners, 'Winners')
+    +rowFor(data[0].ue, data[1].ue, 'Unforced Errors')
+    +rowFor(calcPct(data[0]['1stIn'], data[0]['1stTotal']), calcPct(data[1]['1stIn'], data[1]['1stTotal']), '1st Serve %')
+    +rowFor(calcPct(data[0]['1stPtsWon'], data[0]['1stPtsTotal']), calcPct(data[1]['1stPtsWon'], data[1]['1stPtsTotal']), '1st Serve Pts Won %')
+    +rowFor(calcPct(data[0]['2ndPtsWon'], data[0]['2ndPtsTotal']), calcPct(data[1]['2ndPtsWon'], data[1]['2ndPtsTotal']), '2nd Serve Pts Won %')
+    +rowFor(data[0].bpSaved+'/'+data[0].bpFaced+' ('+calcPct(data[0].bpSaved, data[0].bpFaced)+')', data[1].bpSaved+'/'+data[1].bpFaced+' ('+calcPct(data[1].bpSaved, data[1].bpFaced)+')', 'Break Points Saved')
+    +rowFor(data[0].bpConv+'/'+data[0].bpOpp+' ('+calcPct(data[0].bpConv, data[0].bpOpp)+')', data[1].bpConv+'/'+data[1].bpOpp+' ('+calcPct(data[1].bpConv, data[1].bpOpp)+')', 'Break Points Converted')
+    +'</tbody></table>';
+  }
+
+  function renderFeed(m){
+    var items = m.log.slice(0,60).map(function(it){
+      var badgeHtml = '';
+      if(it.badge==='ace') badgeHtml = '<span class="badge-event badge-ace">⚡ ACE</span>';
+      else if(it.badge==='winner') badgeHtml = '<span class="badge-event badge-winner">🎯 WINNER</span>';
+      else if(it.badge==='ue') badgeHtml = '<span class="badge-event badge-ue">⚠️ ERROR</span>';
+      else if(it.badge==='df') badgeHtml = '<span class="badge-event badge-df">❌ DBL FAULT</span>';
+      else if(it.badge==='fault') badgeHtml = '<span class="badge-event badge-fault">🎾 1ST FAULT</span>';
+      else if(it.badge==='bp') badgeHtml = '<span class="badge-event badge-bp">🎯 BREAK POINT</span>';
+
+      return '<div class="feed-item'+(it.strong?' strong':'')+'"><div>'+badgeHtml+'<span>'+escapeHtml(it.text)+'</span></div><span class="t">'+escapeHtml(it.time)+'</span></div>';
+    }).join('');
+    return ''
+    +'<div class="section-label">Point by point</div>'
+    +'<div class="feed">'+(items || '<div class="feed-empty">No points recorded.</div>')+'</div>';
+  }
+
+  function renderScorerControls(m){
+    if(!STATE.isAdminLoggedIn) return '<div style="margin-top:20px; text-align:center; color:var(--muted); font-size:13px; background:var(--panel); padding:12px; border-radius:10px; border:1px solid var(--line);">👀 Viewing Mode Enabled (Admin Login Required to change scores)</div>';
+    if(m.status!=='in_progress') return '<div class="controls"><div class="section-label">Match complete</div><div class="util-row"><button id="btn-undo">Undo last point</button></div></div>';
+
+    var isP1Serving = m.server === 1;
+    var isP2Serving = m.server === 2;
+    var isMatchStart = (m.cur.p1pt===0 && m.cur.p2pt===0 && m.cur.p1g===0 && m.cur.p2g===0 && m.sets.length===0);
+    
+    var tossHtml = (isMatchStart && !m.server) ? '<button id="btn-coin-toss" class="btn-primary" style="margin-bottom:16px; background:#D4FF3D; color:#0B1220;">🪙 Toss Coin For First Serve</button>' : '';
+
+    var ptDisabled = !m.server ? 'disabled title="Toss coin first!"' : '';
+    var p1ServeDisabled = (!m.server || !isP1Serving) ? 'disabled title="Server only"' : '';
+    var p2ServeDisabled = (!m.server || !isP2Serving) ? 'disabled title="Server only"' : '';
+
+    return ''
+    +'<div class="controls">'
+    +  tossHtml
+    +'  <div class="section-label">Score a point (Admin Console)</div>'
+    +'  <div class="pt-btns">'
+    +'    <button class="pt-btn" data-pt="0" '+ptDisabled+'><span class="nm">Point for</span><span class="lbl">'+escapeHtml(m.players[0])+'</span></button>'
+    +'    <button class="pt-btn" data-pt="1" '+ptDisabled+'><span class="nm">Point for</span><span class="lbl">'+escapeHtml(m.players[1])+'</span></button>'
+    +'  </div>'
+    +'  <div class="section-label" style="margin-top:20px;">Log a detail</div>'
+    +'  <div class="stat-cols">'
+    +'    <div>'
+    +'      <div class="who">'+escapeHtml(m.players[0])+(isP1Serving?' 🎾':'')+'</div>'
+    +'      <div class="stat-grid">'
+    +'        <button class="stat-btn fault-btn" data-fault="0" '+p1ServeDisabled+'>Fault</button>'
+    +'        <button class="stat-btn" data-stat="0:ace" '+p1ServeDisabled+'>Ace</button>'
+    +'        <button class="stat-btn" data-stat="0:winner" '+ptDisabled+'>Winner</button>'
+    +'        <button class="stat-btn" data-stat="0:ue" '+ptDisabled+'>Unf. err</button>'
+    +'        <button class="stat-btn" data-stat="0:df" '+p1ServeDisabled+'>Dbl fault</button>'
+    +'      </div>'
+    +'    </div>'
+    +'    <div>'
+    +'      <div class="who">'+escapeHtml(m.players[1])+(isP2Serving?' 🎾':'')+'</div>'
+    +'      <div class="stat-grid">'
+    +'        <button class="stat-btn fault-btn" data-fault="1" '+p2ServeDisabled+'>Fault</button>'
+    +'        <button class="stat-btn" data-stat="1:ace" '+p2ServeDisabled+'>Ace</button>'
+    +'        <button class="stat-btn" data-stat="1:winner" '+ptDisabled+'>Winner</button>'
+    +'        <button class="stat-btn" data-stat="1:ue" '+ptDisabled+'>Unf. err</button>'
+    +'        <button class="stat-btn" data-stat="1:df" '+p2ServeDisabled+'>Dbl fault</button>'
+    +'      </div>'
+    +'    </div>'
+    +'  </div>'
+    +'  <div class="section-label" style="margin-top:20px;">Match status controls</div>'
+    +'  <div class="pt-btns" style="grid-template-columns: 1fr 1fr;">'
+    +'    <button class="pt-btn" id="btn-ret-0" style="border-color:var(--live); color:var(--live);"><span class="nm">Declare Retired</span><span class="lbl">'+escapeHtml(m.players[0])+' Retired</span></button>'
+    +'    <button class="pt-btn" id="btn-ret-1" style="border-color:var(--live); color:var(--live);"><span class="nm">Declare Retired</span><span class="lbl">'+escapeHtml(m.players[1])+' Retired</span></button>'
+    +'  </div>'
+    +'  <div class="util-row"><button id="btn-undo">Undo last action</button></div>'
+    +'</div>';
+  }
+
+  function renderShareBox(m){
+    var shareUrl = buildShareUrl(m);
+    var encodedUrl = encodeURIComponent(shareUrl);
+    var encodedMsg = encodeURIComponent(getShareMessage(m) + shareUrl);
+
+    return ''
+    +'<div class="share-box">'
+    +'  <div class="lbl">Share Live Score to Social Media</div>'
+    +'  <div class="social-grid">'
+    +'    <button class="social-btn insta" id="btn-share-insta">📸 Instagram</button>'
+    +'    <a class="social-btn wa" href="https://api.whatsapp.com/send?text='+encodedMsg+'" target="_blank" rel="noopener">💬 WhatsApp</a>'
+    +'    <a class="social-btn x" href="https://twitter.com/intent/tweet?text='+encodedMsg+'" target="_blank" rel="noopener">🐦 X / Twitter</a>'
+    +'    <a class="social-btn fb" href="https://www.facebook.com/sharer/sharer.php?u='+encodedUrl+'" target="_blank" rel="noopener">📘 Facebook</a>'
+    +'  </div>'
+    +'  <div class="util-row" style="margin-top:0;">'
+    +'    <button id="native-share" style="background:var(--ball); color:#0B1220; border:none; font-weight:700; width:100%; padding:13px; font-family:\'Space Grotesk\',sans-serif; font-size:14.5px; border-radius:9px;">Share Web Link</button>'
+    +'  </div>'
+    +'  <div class="share-hint">Send live match stats instantly to friends or social followers!</div>'
+    +'</div>';
+  }
+
+  function renderMatch(){
+    var m = STATE.match;
+    var modeTag = STATE.isAdminLoggedIn ? '<span class="viewer-mode-tag" style="color:var(--win); border-color:var(--win);">ADMIN MODE</span>' : '<span class="viewer-mode-tag">VIEWER MODE</span>';
+    var isRetired = m.status === 'completed' && m.log.some(function(l){ return l.text.indexOf('RETIRED') !== -1; });
+    
+    var statusBadge = '';
+    if(isRetired){
+      statusBadge = '<span class="archive-badge retired" style="display:inline-block; margin-left:6px;">🛑 RETIRED</span>';
+    } else if(m.status === 'in_progress'){
+      statusBadge = '<span class="live-badge"><span class="p"></span>IN PROGRESS</span>';
+    } else {
+      statusBadge = '<span class="win-badge">FINAL</span>';
+    }
+
+    var head = ''
+    +'<div class="board-top">'
+    +'  <div>'
+    +'    <div class="tourn">'+escapeHtml(m.tournament||'Untitled match')+'</div>'
+    +     statusBadge
+    +     modeTag
+    +'  </div>'
+    +'  <div class="code-chip" id="head-code" title="Match code">'+m.code+'</div>'
+    +'</div>';
+    var body = renderScoreboard(m) + renderStats(m) + renderFeed(m);
+    var scorerBlock = renderScorerControls(m) + renderShareBox(m);
+    var back = '<div class="back-link" id="back-home">‹ Home / Archives</div>';
+    return renderBrandHeader() + back + head + body + scorerBlock;
+  }
+
+  function bindEvents(){
+    var el;
+    if((el=document.getElementById('btn-admin-login'))) el.onclick=function(){ STATE.view='admin_login'; render(); };
+    if((el=document.getElementById('btn-admin-panel'))) el.onclick=function(){ STATE.view='admin_manage'; render(); };
+
+    if((el=document.getElementById('submit-admin-login'))){
+      el.onclick = function(){
+        var user = (document.getElementById('admin-user-input').value||'').trim();
+        var pass = (document.getElementById('admin-pass-input').value||'').trim();
+        var res = verifyAdminAuth(user, pass);
+        if(res.valid){
+          STATE.isAdminLoggedIn = true;
+          STATE.activeAdminUser = res.user;
+          showToast('Welcome, ' + res.user + '!');
+          STATE.view = 'home';
+          render();
+        } else {
+          document.getElementById('login-err').textContent = res.msg || 'User profile issue: Incorrect credentials or inactive status.';
+        }
+      };
+    }
+
+    if((el=document.getElementById('btn-admin-logout'))){
+      el.onclick = function(){
+        STATE.isAdminLoggedIn = false;
+        STATE.activeAdminUser = null;
+        showToast('Logged out');
+        STATE.view = 'home';
+        render();
+      };
+    }
+
+    document.querySelectorAll('.btn-toggle-user').forEach(function(btn){
+      btn.onclick = function(){
+        var idx = parseInt(btn.getAttribute('data-acc-idx'), 10);
+        var accounts = getAdminAccounts();
+        if(accounts[idx]){
+          accounts[idx].active = !accounts[idx].active;
+          saveAdminAccounts(accounts);
+          showToast('Account status updated');
+          render();
+        }
+      };
+    });
+
+    if((el=document.getElementById('btn-add-admin'))){
+      el.onclick = function(){
+        var mCode = (document.getElementById('master-code-input').value||'').trim();
+        var newUser = (document.getElementById('new-admin-user').value||'').trim();
+        var newPass = (document.getElementById('new-admin-pass').value||'').trim();
+        var errEl = document.getElementById('admin-err');
+
+        if(mCode !== MASTER_ADD_CODE){
+          errEl.textContent = 'Incorrect Security Code (Must be 1919).';
+          return;
+        }
+        if(!newUser || !newPass){
+          errEl.textContent = 'Please enter a name and password.';
+          return;
+        }
+
+        var accounts = getAdminAccounts();
+        var exists = accounts.some(function(a){ return a.user.toLowerCase() === newUser.toLowerCase(); });
+        
+        if(exists){
+          errEl.textContent = 'Admin username already exists.';
+          return;
+        }
+
+        accounts.push({ user: newUser, pass: newPass, active: true, role: "Admin" });
+        saveAdminAccounts(accounts);
+        showToast('New Admin account created!');
+        render();
+      };
+    }
+
+    if((el=document.getElementById('filter-all'))){
+      el.onclick = function(){ STATE.archiveFilter = 'all'; render(); };
+    }
+    if((el=document.getElementById('filter-live'))){
+      el.onclick = function(){ STATE.archiveFilter = 'live'; render(); };
+    }
+
+    if((el=document.getElementById('match-search-input'))){
+      el.oninput = function(e){
+        STATE.searchQuery = e.target.value;
+        render();
+        var searchInput = document.getElementById('match-search-input');
+        if(searchInput){
+          searchInput.focus();
+          searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+        }
+      };
+    }
+
+    if((el=document.getElementById('go-create'))){
+      el.onclick=function(){
+        if(!STATE.isAdminLoggedIn){
+          showToast('Please login as Admin first!');
+          STATE.view = 'admin_login';
+          render();
+          return;
+        }
+        STATE.view='create'; render();
+      };
+    }
+
+    document.querySelectorAll('.pro-archive-card').forEach(function(item){
+      item.onclick = function(e){
+        if(e.target.classList.contains('btn-del')) return;
+        var code = item.getAttribute('data-load-code');
+        if(code){
+          setHash(code);
+          bootFromHash();
+        }
+      };
+    });
+
+    document.querySelectorAll('.btn-del').forEach(function(btn){
+      btn.onclick = function(e){
+        e.stopPropagation();
+        var code = btn.getAttribute('data-del-code');
+        if(code && confirm('Are you sure you want to delete this archived match?')){
+          deleteMatchArchive(code);
+        }
+      };
+    });
+
+    if((el=document.getElementById('back-home'))){ el.onclick=function(){ stopPolling(); STATE.joinErr=''; STATE.view='home'; window.location.hash=''; startPolling(); render(); }; }
+    if((el=document.getElementById('submit-create'))) el.onclick=submitCreate;
+
+    var p1file = document.getElementById('f-p1pic');
+    if(p1file){
+      p1file.onchange = function(e){
+        var file = e.target.files[0];
+        if(file){
+          var reader = new FileReader();
+          reader.onload = function(evt){ 
+            p1PicData = evt.target.result; 
+            var preview1 = document.getElementById('img-preview-1');
+            if(preview1){ preview1.src = p1PicData; preview1.classList.add('visible'); }
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+    }
+    var p2file = document.getElementById('f-p2pic');
+    if(p2file){
+      p2file.onchange = function(e){
+        var file = e.target.files[0];
+        if(file){
+          var reader = new FileReader();
+          reader.onload = function(evt){ 
+            p2PicData = evt.target.result; 
+            var preview2 = document.getElementById('img-preview-2');
+            if(preview2){ preview2.src = p2PicData; preview2.classList.add('visible'); }
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+    }
+
+    document.querySelectorAll('.stat-tab').forEach(function(b){
+      b.onclick = function(){
+        STATE.activeSetTab = b.getAttribute('data-tab');
+        render();
+      };
+    });
+
+    if((el=document.getElementById('btn-coin-toss'))){
+      el.onclick = function(){
+        pushHistory(STATE.match);
+        var winner = Math.random() < 0.5 ? 1 : 2;
+        STATE.match.server = winner;
+        log(STATE.match, '🪙 Coin Toss Won! ' + STATE.match.players[winner-1] + ' will serve first.', true);
+        saveMatch(STATE.match);
+        render();
+      };
+    }
+
+    document.querySelectorAll('.pt-btn').forEach(function(b){
+      b.onclick=function(){ 
+        if(b.disabled) return;
+        doPoint(parseInt(b.getAttribute('data-pt'),10)); 
+      };
+    });
+    
+    document.querySelectorAll('.stat-btn[data-stat]').forEach(function(b){
+      b.onclick = function(){
+        if(b.disabled) return;
+        var parts = b.getAttribute('data-stat').split(':');
+        doStat(parseInt(parts[0], 10), parts[1]);
+      };
+    });
+
+    document.querySelectorAll('.fault-btn').forEach(function(b){
+      b.onclick=function(){
+        if(b.disabled) return;
+        doFault(parseInt(b.getAttribute('data-fault'),10));
+      };
+    });
+
+    if((el=document.getElementById('btn-ret-0'))){
+      el.onclick = function(){ doRetired(0); };
+    }
+    if((el=document.getElementById('btn-ret-1'))){
+      el.onclick = function(){ doRetired(1); };
+    }
+
+    if((el=document.getElementById('btn-undo'))) el.onclick=doUndo;
+    
+    if((el=document.getElementById('btn-share-insta'))){
+      el.onclick = function(){
+        var shareUrl = buildShareUrl(STATE.match);
+        copyText(getShareMessage(STATE.match) + shareUrl, 'Match summary copied! Paste it in Instagram Story or DM.');
+      };
+    }
+    
+    if((el=document.getElementById('native-share'))){
+      el.onclick = function(){
+        var shareUrl = buildShareUrl(STATE.match);
+        if(navigator.share && window.isSecureContext){
+          navigator.share({
+            title: 'Courtside Live Tennis',
+            text: getShareMessage(STATE.match),
+            url: shareUrl
+          }).catch(function(err){
+            if(err.name !== 'AbortError'){
+              copyText(shareUrl, 'Web link copied to clipboard!');
+            }
+          });
+        } else {
+          copyText(shareUrl, 'Full web link copied to clipboard!');
+        }
+      };
+    }
+
+    if((el=document.getElementById('head-code'))) el.onclick=function(){ copyText(STATE.match.code, 'Match Code copied'); };
+  }
+
+  function submitCreate(){
+    var t=(document.getElementById('f-tournament').value||'').trim() || 'Friendly match';
+    var p1=(document.getElementById('f-p1').value||'').trim();
+    var p2=(document.getElementById('f-p2').value||'').trim();
+    var format=document.getElementById('f-format').value;
+    var noAd=document.getElementById('f-noad').checked;
+    var err=document.getElementById('create-err');
+    if(!p1 || !p2){ err.textContent='Enter both player names.'; return; }
+    err.textContent='';
+    createMatch({tournament:t, p1:p1, p2:p2, p1pic:p1PicData, p2pic:p2PicData, format:format, noAd:noAd});
+  }
+
+  bootFromHash();
+})();
+</script>
+</body>
+</html>
